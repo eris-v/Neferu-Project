@@ -20,6 +20,9 @@ const smtpTransporter =
                         host: process.env.SMTP_HOST,
                         port: Number(process.env.SMTP_PORT) || 587,
                         secure: Number(process.env.SMTP_PORT) === 465,
+                        connectionTimeout: 8000,
+                        greetingTimeout: 8000,
+                        socketTimeout: 10000,
                         auth: {
                             user: process.env.SMTP_USER,
                             pass: process.env.SMTP_PASS.replace(/\s+/g, ""),
@@ -27,6 +30,9 @@ const smtpTransporter =
                     }
                   : {
                         service: "gmail",
+                        connectionTimeout: 8000,
+                        greetingTimeout: 8000,
+                        socketTimeout: 10000,
                         auth: {
                             user: process.env.SMTP_USER,
                             pass: process.env.SMTP_PASS.replace(/\s+/g, ""),
@@ -106,6 +112,49 @@ export async function sendTwoFactorEmail({ to, code, purpose = "login" }) {
         </div>
     `;
 
+    const emailJsServiceId = process.env.EMAILJS_SERVICE_ID;
+    const emailJsTemplateId = process.env.EMAILJS_TEMPLATE_ID;
+    const emailJsPublicKey = process.env.EMAILJS_PUBLIC_KEY;
+    const emailJsPrivateKey = process.env.EMAILJS_PRIVATE_KEY;
+
+    if (emailJsServiceId && emailJsTemplateId && emailJsPublicKey) {
+        const response = await fetch(
+            "https://api.emailjs.com/api/v1.0/email/send",
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    service_id: emailJsServiceId,
+                    template_id: emailJsTemplateId,
+                    user_id: emailJsPublicKey,
+                    ...(emailJsPrivateKey
+                        ? { accessToken: emailJsPrivateKey }
+                        : {}),
+                    template_params: {
+                        to_email: to,
+                        email: to,
+                        subject,
+                        code,
+                        passcode: code,
+                        time: "10 minutes",
+                        message: text,
+                    },
+                }),
+            }
+        );
+
+        if (!response.ok) {
+            const errText = await response.text().catch(() => "");
+            throw new ApiError(
+                502,
+                errText ||
+                    `Failed to send email via EmailJS (${response.status}).`
+            );
+        }
+
+        return { deliveredVia: "emailjs" };
+    }
+
     if (smtpTransporter) {
         try {
             await smtpTransporter.sendMail({
@@ -152,7 +201,7 @@ export async function sendTwoFactorEmail({ to, code, purpose = "login" }) {
 
     throw new ApiError(
         503,
-        "Email provider is not configured (SMTP_USER / SMTP_PASS or RESEND_API_KEY / MAIL_FROM)."
+        "Email provider is not configured (EMAILJS_SERVICE_ID / EMAILJS_TEMPLATE_ID / EMAILJS_PUBLIC_KEY)."
     );
 }
 
