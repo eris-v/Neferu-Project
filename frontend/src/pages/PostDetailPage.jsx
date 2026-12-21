@@ -11,7 +11,7 @@ import {
   voteOnPost,
 } from "../services/api";
 import { formatTime } from "../utils/formatTime";
-import UserAvatar from "../components/UserAvatar";
+import UserAvatar, { resolveAvatarUrl } from "../components/UserAvatar";
 import CommentSection from "../components/CommentSection";
 
 export default function PostDetailPage() {
@@ -105,7 +105,7 @@ export default function PostDetailPage() {
 
   const handleSummarize = async () => {
     if (!isLoggedIn || summarizing || !post) return;
-    setSummarizing(true); setAiSummary("");
+    setSummarizing(true);
     setError("");
     try {
       const res = await summarizePost(post.id);
@@ -269,7 +269,7 @@ export default function PostDetailPage() {
                 className="w-full px-3.5 py-2 rounded-lg bg-papyrus border border-border text-sm text-ink focus:outline-none focus:border-lapis focus:bg-surface"
               />
               <input
-                type="url"
+                type="text"
                 value={editImage}
                 onChange={(e) => {
                   setEditImage(e.target.value);
@@ -313,8 +313,9 @@ export default function PostDetailPage() {
               )}
               {post.image && (
                 <img
-                  src={post.image}
+                  src={resolveAvatarUrl(post.image)}
                   alt={post.title}
+                  referrerPolicy="no-referrer"
                   className="w-full max-h-[500px] object-cover rounded-lg border border-border mb-4"
                 />
               )}
@@ -369,7 +370,7 @@ export default function PostDetailPage() {
               {aiSummary && (
                 <div className="p-4 rounded-lg bg-gold-soft border border-gold/35 text-sm text-ink">
                   <div className="font-display text-xs uppercase tracking-[0.16em] text-gold-deep mb-1 font-semibold">
-                    AI Summary · OpenRouter
+                    AI Summary
                   </div>
                   {aiSummary}
                 </div>

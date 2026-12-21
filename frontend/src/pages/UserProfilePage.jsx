@@ -259,7 +259,7 @@ export default function UserProfilePage() {
                 </div>
                 {!avatarFile && (
                   <input
-                    type="url"
+                    type="text"
                     value={avatar}
                     onChange={(e) => setAvatar(e.target.value)}
                     placeholder="Or paste an image URL (https://...)"

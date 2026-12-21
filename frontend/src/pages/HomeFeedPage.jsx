@@ -9,7 +9,7 @@ import {
   voteOnPost,
 } from "../services/api";
 import { formatTime } from "../utils/formatTime";
-import UserAvatar from "../components/UserAvatar";
+import UserAvatar, { resolveAvatarUrl } from "../components/UserAvatar";
 
 export function PostCard({
   post,
@@ -177,7 +177,7 @@ export function PostCard({
             className="w-full px-3 py-2 rounded-lg bg-papyrus border border-border text-sm text-ink focus:outline-none focus:border-lapis focus:bg-surface"
           />
           <input
-            type="url"
+            type="text"
             value={editImage}
             onChange={(e) => {
               setEditImage(e.target.value);
@@ -223,8 +223,9 @@ export function PostCard({
           )}
           {post.image && (
             <img
-              src={post.image}
+              src={resolveAvatarUrl(post.image)}
               alt={post.title}
+              referrerPolicy="no-referrer"
               className="w-full max-h-96 object-cover rounded-lg border border-border mb-3"
             />
           )}

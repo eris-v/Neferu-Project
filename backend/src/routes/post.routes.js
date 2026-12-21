@@ -1,4 +1,3 @@
-import { rateLimit } from "express-rate-limit";
 import express from "express";
 
 import {
@@ -23,7 +22,7 @@ router.get("/community/:communityId", optionalAuth, getCommunityFeed);
 
 router.post("/", protect, uploadSingleImage, create);
 
-router.post("/:id/summarize", protect, rateLimit({ windowMs: 60000, limit: 6, keyGenerator: req => String(req.user._id), message: { message: "Please wait a minute before summarizing again." } }), summarize);
+router.post("/:id/summarize", protect, summarize);
 
 router.get("/:id", optionalAuth, getById);
 

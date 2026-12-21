@@ -75,7 +75,7 @@ export default function Layout({ children }) {
     <div className="min-h-screen bg-papyrus text-ink font-sans">
 
       <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-border">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 lg:flex-nowrap lg:px-4 lg:h-16 max-w-7xl mx-auto">
+        <div className="flex items-center justify-between gap-3 px-4 h-16 max-w-7xl mx-auto">
 
           <Link
             to="/"
@@ -92,7 +92,7 @@ export default function Layout({ children }) {
             </span>
           </Link>
 
-          <form onSubmit={handleSearch} className="order-last w-full lg:order-none lg:flex-1 lg:max-w-lg lg:mx-2">
+          <form onSubmit={handleSearch} className="flex-1 max-w-lg mx-2">
             <input
               type="text"
               value={searchQuery}
@@ -102,7 +102,7 @@ export default function Layout({ children }) {
             />
           </form>
 
-          <div className="flex flex-wrap items-center gap-1 sm:gap-2.5 max-w-full">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <ThemeToggle />
 
             {isLoggedIn ? (
@@ -160,10 +160,6 @@ export default function Layout({ children }) {
               </>
             )}
           </div>
-        </div>
-        <div className="md:hidden flex gap-4 px-4 pb-2 text-sm text-lapis">
-          <Link to="/">Home</Link><Link to="/search">Explore</Link>
-          {isLoggedIn && <button onClick={() => { setCreateError(""); setShowCreateModal(true); }}>+ Community</button>}
         </div>
         <div className="h-[1px] w-full neferu-hairline" />
       </header>
@@ -244,11 +240,7 @@ export default function Layout({ children }) {
             )}
           </nav>
 
-          <div className="md:hidden flex gap-4 px-4 pb-2 text-sm text-lapis">
-          <Link to="/">Home</Link><Link to="/search">Explore</Link>
-          {isLoggedIn && <button onClick={() => { setCreateError(""); setShowCreateModal(true); }}>+ Community</button>}
-        </div>
-        <div className="h-[1px] w-full neferu-hairline" />
+          <div className="h-[1px] w-full neferu-hairline" />
 
           <div>
             <div className="flex items-center justify-between px-3 mb-2.5">
@@ -297,7 +289,7 @@ export default function Layout({ children }) {
         </aside>
 
         <main
-          className={`flex-1 min-w-0 p-4 md:p-6 mx-auto w-full ${
+          className={`flex-1 p-4 md:p-6 mx-auto w-full ${
             isChat ? "max-w-5xl" : "max-w-3xl"
           }`}
         >
