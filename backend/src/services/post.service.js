@@ -392,50 +392,65 @@ export const summarizePost = async (postId) => {
         .limit(8)
         .populate("author", "username");
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const commentText = recentComments
+        .map((c) => `- u/${c.author?.username || "user"}: ${c.content}`)
+        .join("\n");
 
-    if (apiKey) {
+    const prompt = [
+        "Summarize the following community discussion post in 2-3 clear, neutral sentences.",
+        `Community: r/${post.community?.name || "general"}`,
+        `Title: ${post.title}`,
+        `Content: ${post.content || "(Image-only post)"}`,
+        commentText ? `Recent comments:\n${commentText}` : "",
+    ]
+        .filter(Boolean)
+        .join("\n\n");
+
+    const openRouterKey = process.env.OPENROUTER_API_KEY;
+
+    if (openRouterKey) {
         try {
-            const commentText = recentComments
-                .map((c) => `- u/${c.author?.username || "user"}: ${c.content}`)
-                .join("\n");
-
-            const prompt = [
-                "Summarize the following community discussion post in 2-3 clear, neutral sentences.",
-                `Community: h/${post.community?.name || "general"}`,
-                `Title: ${post.title}`,
-                `Content: ${post.content || "(Image-only post)"}`,
-                commentText ? `Recent comments:\n${commentText}` : "",
-            ]
-                .filter(Boolean)
-                .join("\n\n");
-
             const response = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+                "https://openrouter.ai/api/v1/chat/completions",
                 {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${openRouterKey}`,
+                        "HTTP-Referer":
+                            process.env.CLIENT_URL || "http://localhost:5173",
+                        "X-Title": "Neferu",
+                    },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }],
+                        model:
+                            process.env.OPENROUTER_MODEL || "openrouter/free",
+                        messages: [{ role: "user", content: prompt }],
                     }),
                 }
             );
 
             if (response.ok) {
                 const json = await response.json();
-                const text =
-                    json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                const text = json?.choices?.[0]?.message?.content?.trim();
                 if (text) {
                     return {
                         postId: post._id,
                         summary: text,
-                        provider: "gemini",
+                        provider: "openrouter",
                     };
                 }
+            } else {
+                const errText = await response.text().catch(() => "");
+                console.error(
+                    `OpenRouter summarization failed (${response.status}):`,
+                    errText
+                );
             }
         } catch (err) {
-
-            console.error("Gemini summarization failed, using fallback:", err.message);
+            console.error(
+                "OpenRouter summarization failed, using fallback:",
+                err.message
+            );
         }
     }
 
