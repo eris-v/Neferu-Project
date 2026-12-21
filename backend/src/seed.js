@@ -13,25 +13,25 @@ const DEMO_PASSWORD = "password123";
 const DEMO_USERS = [
     {
         username: "omar",
-        email: "omar@hive.dev",
+        email: "omar@neferu.dev",
         bio: "Full-stack builder working on MERN apps and backend architecture.",
         avatar: "https://api.dicebear.com/9.x/initials/svg?seed=Omar",
     },
     {
         username: "hagar",
-        email: "hagar@hive.dev",
+        email: "hagar@neferu.dev",
         bio: "UI/UX enthusiast obsessed with dark themes and crisp typography.",
         avatar: "https://api.dicebear.com/9.x/initials/svg?seed=Hagar",
     },
     {
         username: "ali",
-        email: "ali@hive.dev",
+        email: "ali@neferu.dev",
         bio: "Systems tinkerer, indie gamer, and late-night debugger.",
         avatar: "https://api.dicebear.com/9.x/initials/svg?seed=Ali",
     },
     {
         username: "maya",
-        email: "maya@hive.dev",
+        email: "maya@neferu.dev",
         bio: "Cat photographer, frontend dev, and coffee connoisseur.",
         avatar: "https://api.dicebear.com/9.x/initials/svg?seed=Maya",
     },
@@ -106,7 +106,7 @@ const DEMO_POSTS = [
         title: "Obsidian & Velvet: Crafting a warm dark mode palette",
         content:
             "Pure #000000 backgrounds can feel harsh on the eyes. Mixing warm charcoal (#151311) with deep burgundy accents (#4B262F) and almond text (#EED3BA) keeps contrast high without feeling sterile.",
-        image: "https://picsum.photos/seed/hive-design-palette/900/500",
+        image: "https://picsum.photos/seed/neferu-design-palette/900/500",
         createdAt: hoursAgo(5),
         votes: [
             { username: "hagar", value: 1 },
@@ -132,7 +132,7 @@ const DEMO_POSTS = [
         title: "Cat? Cat.",
         content:
             "He sat directly on my mechanical keyboard right as I was about to push to main. Somehow he typed 47 semicolons and minimized VS Code.",
-        image: "https://picsum.photos/seed/hive-cat-keyboard/900/500",
+        image: "https://picsum.photos/seed/neferu-cat-keyboard/900/500",
         createdAt: hoursAgo(8),
         votes: [
             { username: "maya", value: 1 },
@@ -159,7 +159,7 @@ const DEMO_POSTS = [
         title: "What indie game completely stole your weekend this year?",
         content:
             "Looking for something atmospheric with tight gameplay loops and a great soundtrack. Bonus points if it runs smoothly on a laptop without sounding like a jet engine.",
-        image: "https://picsum.photos/seed/hive-indie-gaming/900/500",
+        image: "https://picsum.photos/seed/neferu-indie-gaming/900/500",
         createdAt: hoursAgo(12),
         votes: [
             { username: "ali", value: 1 },
@@ -202,7 +202,7 @@ const DEMO_POSTS = [
         title: "Minimalist desk setup inspiration for deep focus",
         content:
             "Cleared everything off my desk except a lamp, notebook, and monitor. Productivity jumped immediately.",
-        image: "https://picsum.photos/seed/hive-desk-setup/900/500",
+        image: "https://picsum.photos/seed/neferu-desk-setup/900/500",
         createdAt: hoursAgo(24),
         votes: [
             { username: "maya", value: 1 },
@@ -255,7 +255,7 @@ const DEMO_POSTS = [
         authorUsername: "hagar",
         title: "Caught mid-yawn in golden hour light",
         content: "Zero thoughts, maximum drama.",
-        image: "https://picsum.photos/seed/hive-cat-golden/900/500",
+        image: "https://picsum.photos/seed/neferu-cat-golden/900/500",
         createdAt: hoursAgo(42),
         votes: [
             { username: "hagar", value: 1 },
@@ -280,7 +280,7 @@ const DEMO_POSTS = [
         title: "Multipart image uploads with Multer + Express 5",
         content:
             "Validating MIME types, enforcing a 5MB cap, and serving /uploads with cross-origin resource policy headers makes local image uploads painless during development.",
-        image: "https://picsum.photos/seed/hive-upload-code/900/500",
+        image: "https://picsum.photos/seed/neferu-upload-code/900/500",
         createdAt: hoursAgo(54),
         votes: [
             { username: "maya", value: 1 },
@@ -349,9 +349,9 @@ async function seed() {
                 description: c.description,
                 creator: creator._id,
             });
-            console.log(`Created community: h/${community.name}`);
+            console.log(`Created community: r/${community.name}`);
         } else {
-            console.log(`Community exists: h/${community.name}`);
+            console.log(`Community exists: r/${community.name}`);
         }
         communityMap.set(c.name, community);
     }

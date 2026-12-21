@@ -17,6 +17,7 @@ export default function Layout({ children }) {
   const [newDescription, setNewDescription] = useState("");
   const [createError, setCreateError] = useState("");
   const [creating, setCreating] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const loadCommunities = () => {
     getCommunities()
@@ -71,26 +72,176 @@ export default function Layout({ children }) {
   const isSearch = location.pathname === "/search";
   const isChat = location.pathname === "/chat";
 
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  const sidebarContent = (
+    <>
+      <nav className="space-y-1 text-sm">
+        <Link
+          to="/"
+          onClick={closeMobileMenu}
+          className={`flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition ${
+            isHome
+              ? "bg-lapis-soft text-lapis"
+              : "text-stone hover:bg-cream hover:text-ink"
+          }`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            className="w-4 h-4 shrink-0"
+            aria-hidden="true"
+          >
+            <path d="M3 10.5L12 3l9 7.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M5 9.5V20h14V9.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Home Feed
+        </Link>
+
+        <Link
+          to="/search"
+          onClick={closeMobileMenu}
+          className={`flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition ${
+            isSearch
+              ? "bg-lapis-soft text-lapis"
+              : "text-stone hover:bg-cream hover:text-ink"
+          }`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            className="w-4 h-4 shrink-0"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
+          </svg>
+          Explore
+        </Link>
+
+        {isLoggedIn && (
+          <Link
+            to="/chat"
+            onClick={closeMobileMenu}
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition ${
+              isChat
+                ? "bg-lapis-soft text-lapis"
+                : "text-stone hover:bg-cream hover:text-ink"
+            }`}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              className="w-4 h-4 shrink-0"
+              aria-hidden="true"
+            >
+              <path
+                d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-4a8 8 0 1 1 17-6z"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Messages &amp; Groups
+          </Link>
+        )}
+      </nav>
+
+      <div className="h-[1px] w-full neferu-hairline" />
+
+      <div>
+        <div className="flex items-center justify-between px-3 mb-2.5">
+          <span className="font-display text-[11px] uppercase tracking-[0.18em] text-gold-deep font-semibold">
+            Communities
+          </span>
+          {isLoggedIn && (
+            <button
+              type="button"
+              onClick={() => {
+                closeMobileMenu();
+                setCreateError("");
+                setShowCreateModal(true);
+              }}
+              className="text-xs font-medium text-lapis hover:underline cursor-pointer"
+            >
+              + New
+            </button>
+          )}
+        </div>
+
+        {communities.length === 0 ? (
+          <p className="px-3 text-xs text-muted">No communities yet.</p>
+        ) : (
+          <ul className="space-y-0.5 text-sm">
+            {communities.map((c) => {
+              const active = location.pathname === `/r/${c.name}`;
+              return (
+                <li key={c.id}>
+                  <Link
+                    to={`/r/${c.name}`}
+                    onClick={closeMobileMenu}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg truncate transition ${
+                      active
+                        ? "bg-gold-soft text-gold-deep font-medium"
+                        : "text-stone hover:bg-cream hover:text-ink"
+                    }`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
+                    <span className="truncate">r/{c.name}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <div className="min-h-screen bg-papyrus text-ink font-sans">
 
       <header className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-border">
         <div className="flex items-center justify-between gap-3 px-4 h-16 max-w-7xl mx-auto">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle navigation menu"
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border text-stone hover:text-ink hover:border-gold transition cursor-pointer"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="w-5 h-5"
+                aria-hidden="true"
+              >
+                <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+              </svg>
+            </button>
 
-          <Link
-            to="/"
-            className="flex items-center gap-2.5 group shrink-0"
-            title="Neferu"
-          >
-            <img
-              src="/neferu-mark.png"
-              alt="Neferu"
-              className="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
-            />
-            <span className="font-display font-bold text-xl tracking-[0.16em] text-gold-deep group-hover:text-lapis transition">
-              NEFERU
-            </span>
-          </Link>
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 group shrink-0"
+              title="Neferu"
+            >
+              <img
+                src="/neferu-mark.png"
+                alt="Neferu"
+                className="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+              />
+              <span className="font-display font-bold text-xl tracking-[0.16em] text-gold-deep group-hover:text-lapis transition">
+                NEFERU
+              </span>
+            </Link>
+          </div>
 
           <form onSubmit={handleSearch} className="flex-1 max-w-lg mx-2">
             <input
@@ -167,126 +318,33 @@ export default function Layout({ children }) {
       <div className="max-w-7xl mx-auto flex">
 
         <aside className="hidden md:block w-60 shrink-0 border-r border-border min-h-[calc(100vh-4rem)] p-4 space-y-6 bg-surface/55">
-          <nav className="space-y-1 text-sm">
-            <Link
-              to="/"
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition ${
-                isHome
-                  ? "bg-lapis-soft text-lapis"
-                  : "text-stone hover:bg-cream hover:text-ink"
-              }`}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="w-4 h-4 shrink-0"
-                aria-hidden="true"
-              >
-                <path d="M3 10.5L12 3l9 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M5 9.5V20h14V9.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Home Feed
-            </Link>
+          {sidebarContent}
+        </aside>
 
-            <Link
-              to="/search"
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition ${
-                isSearch
-                  ? "bg-lapis-soft text-lapis"
-                  : "text-stone hover:bg-cream hover:text-ink"
-              }`}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="w-4 h-4 shrink-0"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
-              </svg>
-              Explore
-            </Link>
-
-            {isLoggedIn && (
-              <Link
-                to="/chat"
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition ${
-                  isChat
-                    ? "bg-lapis-soft text-lapis"
-                    : "text-stone hover:bg-cream hover:text-ink"
-                }`}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="w-4 h-4 shrink-0"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-4a8 8 0 1 1 17-6z"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                Messages &amp; Groups
-              </Link>
-            )}
-          </nav>
-
-          <div className="h-[1px] w-full neferu-hairline" />
-
-          <div>
-            <div className="flex items-center justify-between px-3 mb-2.5">
-              <span className="font-display text-[11px] uppercase tracking-[0.18em] text-gold-deep font-semibold">
-                Communities
-              </span>
-              {isLoggedIn && (
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-50 md:hidden flex">
+            <div
+              className="fixed inset-0 bg-ink/40 backdrop-blur-xs"
+              onClick={closeMobileMenu}
+            />
+            <aside className="relative z-10 w-64 max-w-[80vw] h-full bg-surface border-r border-border p-4 space-y-6 overflow-y-auto shadow-xl">
+              <div className="flex items-center justify-between pb-2 border-b border-border">
+                <span className="font-display font-bold tracking-[0.16em] text-gold-deep">
+                  NEFERU
+                </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    setCreateError("");
-                    setShowCreateModal(true);
-                  }}
-                  className="text-xs font-medium text-lapis hover:underline cursor-pointer"
+                  onClick={closeMobileMenu}
+                  aria-label="Close navigation menu"
+                  className="w-8 h-8 rounded-lg border border-border text-stone hover:text-ink flex items-center justify-center cursor-pointer"
                 >
-                  + New
+                  ×
                 </button>
-              )}
-            </div>
-
-            {communities.length === 0 ? (
-              <p className="px-3 text-xs text-muted">No communities yet.</p>
-            ) : (
-              <ul className="space-y-0.5 text-sm">
-                {communities.map((c) => {
-                  const active = location.pathname === `/r/${c.name}`;
-                  return (
-                    <li key={c.id}>
-                      <Link
-                        to={`/r/${c.name}`}
-                        className={`flex items-center gap-2 px-3 py-1.5 rounded-lg truncate transition ${
-                          active
-                            ? "bg-gold-soft text-gold-deep font-medium"
-                            : "text-stone hover:bg-cream hover:text-ink"
-                        }`}
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
-                        <span className="truncate">r/{c.name}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+              </div>
+              {sidebarContent}
+            </aside>
           </div>
-        </aside>
+        )}
 
         <main
           className={`flex-1 p-4 md:p-6 mx-auto w-full ${

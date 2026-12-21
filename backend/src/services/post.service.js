@@ -351,13 +351,13 @@ const buildFallbackSummary = (post, comments) => {
         const keyText = sentences.slice(0, 2).join(" ").trim();
         const clipped =
             keyText.length > 260 ? `${keyText.slice(0, 257)}...` : keyText;
-        parts.push(`In h/${communityName}, u/${authorName} posted "${post.title}": ${clipped}`);
+        parts.push(`In r/${communityName}, u/${authorName} posted "${post.title}": ${clipped}`);
     } else if (post.image) {
         parts.push(
-            `In h/${communityName}, u/${authorName} shared an image post titled "${post.title}".`
+            `In r/${communityName}, u/${authorName} shared an image post titled "${post.title}".`
         );
     } else {
-        parts.push(`In h/${communityName}, u/${authorName} posted "${post.title}".`);
+        parts.push(`In r/${communityName}, u/${authorName} posted "${post.title}".`);
     }
 
     if (comments.length > 0) {

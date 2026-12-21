@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import Layout from "./components/Layout";
@@ -88,6 +88,32 @@ function AppRoutes() {
           element={
             <Layout>
               <ChatPage />
+            </Layout>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <Layout>
+              <div className="neferu-card rounded-xl p-8 text-center space-y-3">
+                <img
+                  src="/neferu-mark.png"
+                  alt="Neferu"
+                  className="h-12 w-auto mx-auto opacity-85"
+                />
+                <h1 className="font-display text-xl font-bold text-ink">
+                  Page Not Found
+                </h1>
+                <p className="text-sm text-muted">
+                  The page you are looking for does not exist.
+                </p>
+                <Link
+                  to="/"
+                  className="inline-block px-5 py-2 rounded-full bg-lapis hover:bg-lapis-dark text-white text-sm font-medium transition"
+                >
+                  Back to Home
+                </Link>
+              </div>
             </Layout>
           }
         />
