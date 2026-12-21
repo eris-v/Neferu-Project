@@ -10,77 +10,26 @@ export const voteOnPost = async (userId, postId, rawValue) => {
         throw error;
     }
 
-    const post = await Post.findById(postId);
+    // Lock this post first. MongoDB retries conflicting transactions.
+    return Post.db.transaction(async session => {
+        const post = await Post.findByIdAndUpdate(postId,
+            { $currentDate: { updatedAt: true } }, { session, timestamps: false });
+        if (!post) throw Object.assign(new Error("Post not found."), { statusCode: 404 });
 
-    if (!post) {
-        const error = new Error("Post not found.");
-        error.statusCode = 404;
-        throw error;
-    }
+        const filter = { user: userId, post: postId };
+        const previous = await Vote.findOne(filter).session(session);
+        const old = previous?.value ?? 0;
+        // Clicking the selected arrow again removes the vote.
+        const next = old === value ? 0 : value;
+        if (next === 0) await Vote.deleteOne(filter, { session });
+        else await Vote.updateOne(filter, { $set: { value: next } }, { upsert: true, session });
 
-    const existingVote = await Vote.findOne({
-        user: userId,
-        post: postId,
+        post.upvotes += Number(next === 1) - Number(old === 1);
+        post.downvotes += Number(next === -1) - Number(old === -1);
+        post.score = post.upvotes - post.downvotes;
+        await post.save({ session });
+        return { postId, upvotes: post.upvotes, downvotes: post.downvotes, score: post.score, userVote: next };
     });
-
-    let upvoteDelta = 0;
-    let downvoteDelta = 0;
-    let userVote = 0;
-
-    if (!existingVote) {
-
-        await Vote.create({
-            user: userId,
-            post: postId,
-            value,
-        });
-
-        if (value === 1) upvoteDelta = 1;
-        else downvoteDelta = 1;
-        userVote = value;
-    } else if (existingVote.value === value) {
-
-        await Vote.deleteOne({ _id: existingVote._id });
-
-        if (value === 1) upvoteDelta = -1;
-        else downvoteDelta = -1;
-        userVote = 0;
-    } else {
-
-        existingVote.value = value;
-        await existingVote.save();
-
-        if (value === 1) {
-            upvoteDelta = 1;
-            downvoteDelta = -1;
-        } else {
-            upvoteDelta = -1;
-            downvoteDelta = 1;
-        }
-        userVote = value;
-    }
-
-    const scoreDelta = upvoteDelta - downvoteDelta;
-
-    const updatedPost = await Post.findByIdAndUpdate(
-        postId,
-        {
-            $inc: {
-                upvotes: upvoteDelta,
-                downvotes: downvoteDelta,
-                score: scoreDelta,
-            },
-        },
-        { new: true }
-    );
-
-    return {
-        postId: updatedPost._id,
-        upvotes: updatedPost.upvotes,
-        downvotes: updatedPost.downvotes,
-        score: updatedPost.score,
-        userVote,
-    };
 };
 
 export const getUserVoteForPost = async (userId, postId) => {

@@ -12,7 +12,7 @@ import {
 
 const getUploadedImageUrl = (req) => {
     if (!req.file) return undefined;
-    return `/uploads/${req.file.filename}`;
+    return `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
 };
 
 export const create = asyncHandler(async (req, res) => {

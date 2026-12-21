@@ -1,6 +1,12 @@
+import fs from "fs";
 import path from "path";
 import multer from "multer";
-import UploadedImage from "../models/UploadedImage.js";
+
+const uploadsDir = path.resolve("uploads");
+
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
 
 const ALLOWED_MIME_TYPES = new Set([
     "image/jpeg",
@@ -9,20 +15,20 @@ const ALLOWED_MIME_TYPES = new Set([
     "image/webp",
 ]);
 
-const MIME_TO_EXT = {
-    "image/jpeg": ".jpg",
-    "image/png": ".png",
-    "image/gif": ".gif",
-    "image/webp": ".webp",
-};
-
-const storage = multer.memoryStorage();
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, uploadsDir);
+    },
+    filename: (req, file, cb) => {
+        const ext = { "image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp" }[file.mimetype];
+        const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
+        cb(null, uniqueName);
+    },
+});
 
 const fileFilter = (req, file, cb) => {
     if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
-        const error = new Error(
-            "Only JPEG, PNG, GIF, and WEBP images are allowed."
-        );
+        const error = new Error("Only JPEG, PNG, GIF, and WEBP images are allowed.");
         error.statusCode = 400;
         return cb(error, false);
     }
@@ -38,39 +44,20 @@ const upload = multer({
 });
 
 const createSingleUpload = (fieldName) => (req, res, next) => {
-    upload.single(fieldName)(req, res, async (err) => {
-        if (err) {
-            if (err instanceof multer.MulterError) {
-                const error = new Error(
-                    err.code === "LIMIT_FILE_SIZE"
-                        ? "Image file cannot exceed 5MB."
-                        : err.message
-                );
-                error.statusCode = 400;
-                return next(error);
-            }
-            return next(err);
+    upload.single(fieldName)(req, res, (err) => {
+        if (!err) return next();
+
+        if (err instanceof multer.MulterError) {
+            const error = new Error(
+                err.code === "LIMIT_FILE_SIZE"
+                    ? "Image file cannot exceed 5MB."
+                    : err.message
+            );
+            error.statusCode = 400;
+            return next(error);
         }
 
-        if (!req.file) return next();
-
-        try {
-            const rawExt = path.extname(req.file.originalname).toLowerCase();
-            const ext = rawExt || MIME_TO_EXT[req.file.mimetype] || ".jpg";
-            const filename = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
-
-            await UploadedImage.create({
-                filename,
-                contentType: req.file.mimetype,
-                data: req.file.buffer,
-                size: req.file.size,
-            });
-
-            req.file.filename = filename;
-            return next();
-        } catch (dbErr) {
-            return next(dbErr);
-        }
+        return next(err);
     });
 };
 

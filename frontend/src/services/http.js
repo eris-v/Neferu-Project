@@ -1,5 +1,5 @@
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000/api" : window.location.origin + "/api");
 const TOKEN_KEY = "neferu_token";
 const LEGACY_TOKEN_KEYS = ["khonsu_token", "hive_token"];
 

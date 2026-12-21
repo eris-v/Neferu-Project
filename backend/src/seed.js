@@ -433,7 +433,4 @@ async function seed() {
     await mongoose.disconnect();
 }
 
-seed().catch((err) => {
-    console.error("Seed failed:", err);
-    process.exit(1);
-});
+await seed();
