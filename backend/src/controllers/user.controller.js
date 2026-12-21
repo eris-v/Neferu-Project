@@ -17,7 +17,7 @@ export const getProfile = asyncHandler(async (req, res) => {
 
 export const updateProfile = asyncHandler(async (req, res) => {
     const uploadedAvatarUrl = req.file
-        ? `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`
+        ? `/uploads/${req.file.filename}`
         : undefined;
 
     const updates = {
