@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#292112" />
+      <stop offset="100%" stop-color="#0B0A08" />
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="14" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3DC96" />
+      <stop offset="50%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#8C6D23" />
+    </linearGradient>
+    <radialGradient id="diskGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#F6E9C8" />
+      <stop offset="65%" stop-color="#E5C672" />
+      <stop offset="100%" stop-color="#B68E2E" />
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#bgGlow)" stroke="url(#goldGrad)" stroke-width="2" />
+  <circle cx="32" cy="32" r="25.5" stroke="#D4AF37" stroke-opacity="0.28" stroke-width="0.9" stroke-dasharray="2 3" />
+  <!-- Khonsu Full Lunar Disk -->
+  <circle cx="32" cy="25" r="10.5" fill="url(#diskGrad)" />
+  <circle cx="29" cy="22.5" r="2.2" fill="#FFF8E3" fill-opacity="0.45" />
+  <!-- Khonsu Golden Crescent Cradle -->
+  <path
+    d="M15.5 29.5C15.5 39.2 22.9 47 32 47C41.1 47 48.5 39.2 48.5 29.5C46.3 36.2 39.8 40.8 32 40.8C24.2 40.8 17.7 36.2 15.5 29.5Z"
+    fill="url(#goldGrad)"
+  />
+  <!-- Starlight Dots -->
+  <circle cx="17" cy="18" r="1.2" fill="#EFE4CE" fill-opacity="0.8" />
+  <circle cx="47" cy="18" r="1.2" fill="#EFE4CE" fill-opacity="0.8" />
+  <circle cx="32" cy="52.5" r="1.3" fill="#D4AF37" />
+</svg>
